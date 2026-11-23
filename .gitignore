@@ -1,0 +1,4 @@
+# Fichiers générés par Dart : on ne les versionne pas
+.dart_tool/
+build/
+pubspec.lock
