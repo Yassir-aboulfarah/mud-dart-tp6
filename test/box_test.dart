@@ -1,6 +1,7 @@
 import 'package:mud/box.dart';
 import 'package:mud/thing.dart';
 import 'package:test/test.dart';
+import 'package:mud/exceptions.dart';
 
 void main() {
   group('Box : création et contenu', () {
@@ -23,23 +24,30 @@ void main() {
       expect(b.contains(t), isTrue);
     });
 
+  
+
     test('remove retire la chose', () {
       final b = Box();
       final t = Thing('truc');
       b.add(t);
-      expect(b.remove(t), isTrue);
+      b.remove(t);
       expect(b.contains(t), isFalse);
     });
 
-    test('remove renvoie false si la chose est absente', () {
-      expect(Box().remove(Thing('truc')), isFalse);
-    });
+    test('remove lève une exception si la chose est absente', () {
+      final b = Box();
+      expect(
+        () => b.remove(Thing('truc')),
+        throwsA(isA<ThingNotFoundException>()),
+      );
+  
   });
+    });
 
   group('Box : ouverture', () {
     test('une boite est ouverte par défaut', () {
-      expect(Box().isOpen, isTrue);
-    });
+ expect(Box().isOpen, isTrue);
+     });
 
     test('close puis open', () {
       final b = Box();
@@ -53,7 +61,7 @@ void main() {
       expect(Box(open: false).isOpen, isFalse);
     });
   });
-
+  
   group('Box : actionLook', () {
     test('boite ouverte', () {
       final b = Box();
@@ -99,21 +107,21 @@ void main() {
     test("ajoute s'il y a la place", () {
       final b = Box(capacity: 5);
       final t = Thing('t', volume: 3);
-      expect(b.actionAdd(t), isTrue);
+          b.actionAdd(t);
       expect(b.contains(t), isTrue);
     });
 
     test("échoue s'il n'y a pas la place", () {
       final b = Box(capacity: 2);
       final t = Thing('t', volume: 3);
-      expect(b.actionAdd(t), isFalse);
+      expect(() => b.actionAdd(t), throwsA(isA<NoRoomException>()));
       expect(b.contains(t), isFalse);
     });
 
     test('échoue si la boite est fermée', () {
       final b = Box(open: false);
       final t = Thing('t');
-      expect(b.actionAdd(t), isFalse);
+      expect(() => b.actionAdd(t), throwsA(isA<BoxClosedException>()));
       expect(b.contains(t), isFalse);
     });
   });
