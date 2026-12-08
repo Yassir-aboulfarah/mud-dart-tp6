@@ -1,7 +1,7 @@
 import 'package:mud/box.dart';
+import 'package:mud/exceptions.dart';
 import 'package:mud/thing.dart';
 import 'package:test/test.dart';
-import 'package:mud/exceptions.dart';
 
 void main() {
   group('Box : création et contenu', () {
@@ -24,8 +24,6 @@ void main() {
       expect(b.contains(t), isTrue);
     });
 
-  
-
     test('remove retire la chose', () {
       final b = Box();
       final t = Thing('truc');
@@ -40,14 +38,13 @@ void main() {
         () => b.remove(Thing('truc')),
         throwsA(isA<ThingNotFoundException>()),
       );
-  
-  });
     });
+  });
 
   group('Box : ouverture', () {
     test('une boite est ouverte par défaut', () {
- expect(Box().isOpen, isTrue);
-     });
+      expect(Box().isOpen, isTrue);
+    });
 
     test('close puis open', () {
       final b = Box();
@@ -61,7 +58,7 @@ void main() {
       expect(Box(open: false).isOpen, isFalse);
     });
   });
-  
+
   group('Box : actionLook', () {
     test('boite ouverte', () {
       final b = Box();
@@ -107,22 +104,31 @@ void main() {
     test("ajoute s'il y a la place", () {
       final b = Box(capacity: 5);
       final t = Thing('t', volume: 3);
-          b.actionAdd(t);
+      b.actionAdd(t);
       expect(b.contains(t), isTrue);
     });
 
-    test("échoue s'il n'y a pas la place", () {
+    test("lève NoRoomException s'il n'y a pas la place", () {
       final b = Box(capacity: 2);
-      final t = Thing('t', volume: 3);
-      expect(() => b.actionAdd(t), throwsA(isA<NoRoomException>()));
+      final t = Thing('bouclier', volume: 3);
+      expect(
+        () => b.actionAdd(t),
+        throwsA(isA<NoRoomException>().having(
+            (e) => e.message, 'message', 'pas assez de place pour bouclier')),
+      );
       expect(b.contains(t), isFalse);
     });
 
-    test('échoue si la boite est fermée', () {
+    test('lève BoxClosedException si la boite est fermée', () {
       final b = Box(open: false);
       final t = Thing('t');
       expect(() => b.actionAdd(t), throwsA(isA<BoxClosedException>()));
       expect(b.contains(t), isFalse);
+    });
+
+    test('une seule classe mère rattrape toutes les erreurs du MUD', () {
+      expect(() => Box(open: false).actionAdd(Thing('t')),
+          throwsA(isA<MudException>()));
     });
   });
 
@@ -139,11 +145,11 @@ void main() {
       expect(Box().find('bidule'), isNull);
     });
 
-    test('renvoie null si la boite est fermée', () {
+    test('lève BoxClosedException si la boite est fermée', () {
       final b = Box();
       b.add(Thing('bidule'));
       b.close();
-      expect(b.find('bidule'), isNull);
+      expect(() => b.find('bidule'), throwsA(isA<BoxClosedException>()));
     });
   });
 }
